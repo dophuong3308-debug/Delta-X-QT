@@ -1,0 +1,23 @@
+name: DeltaXQT
+options:
+  bundleIdPrefix: com.dophuong3308
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  DeltaXQT:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dophuong3308.deltaxqt
+        PRODUCT_NAME: Delta X QT
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Delta X QT"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.utilities"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGNING_ALLOWED: NO
