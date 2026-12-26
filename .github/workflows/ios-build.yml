@@ -43,20 +43,39 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Locate and validate app bundle
+        id: app
+        run: |
+          APP_PATH="$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app bundle found in Release-iphoneos output" >&2
+            find build/DerivedData/Build/Products -maxdepth 4 -print || true
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Info.plist"
+          echo "app_path=$APP_PATH" >> "$GITHUB_OUTPUT"
+
       - name: Package unsigned IPA
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Delta X QT.app"
-          test -d "$APP_PATH"
+          APP_PATH="${{ steps.app.outputs.app_path }}"
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/
           cd build/ipa
-          zip -r ../../Delta_X_QT_UNSIGNED.ipa Payload
+          zip -r ../../DELTA_X_QT_V2.750_v1.6.7_UNSIGNED.ipa Payload
+
+      - name: Verify IPA archive
+        run: |
+          test -s DELTA_X_QT_V2.750_v1.6.7_UNSIGNED.ipa
+          unzip -t DELTA_X_QT_V2.750_v1.6.7_UNSIGNED.ipa
+          unzip -l DELTA_X_QT_V2.750_v1.6.7_UNSIGNED.ipa | grep 'Payload/.*\.app/Info.plist'
 
       - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Delta-X-QT-unsigned-IPA
-          path: Delta_X_QT_UNSIGNED.ipa
+          name: DELTA-X-QT-V2.750-v1.6.7-unsigned-IPA
+          path: DELTA_X_QT_V2.750_v1.6.7_UNSIGNED.ipa
           if-no-files-found: error
           retention-days: 90
 
@@ -64,13 +83,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-build-${{ github.run_number }}
-          name: Delta X QT iOS Build ${{ github.run_number }}
+          name: DELTA X QT (V2.750) — iOS Build ${{ github.run_number }}
           prerelease: true
           make_latest: false
-          files: Delta_X_QT_UNSIGNED.ipa
+          files: DELTA_X_QT_V2.750_v1.6.7_UNSIGNED.ipa
           fail_on_unmatched_files: true
           body: |
             Automated iOS build from commit ${{ github.sha }}.
 
+            **App:** DELTA X QT (V2.750)
+            **Version:** 1.6.7
             **Package status: UNSIGNED IPA.**
-            This file is for testing and must be signed with a valid provisioning profile before installation. It is not an App Store-ready release.
+            Sign with a valid certificate and provisioning profile before installation. This is not an App Store-ready release.
