@@ -30,12 +30,12 @@ struct ContentView: View {
                             Image(systemName: "bolt.shield.fill")
                                 .font(.system(size: 48, weight: .semibold))
                                 .foregroundStyle(.cyan)
-                            Text("DELTA X QT")
+                            Text("DELTA X QT (V2.750)")
                                 .minimumScaleFactor(0.7)
-                                .font(.system(size: 30, weight: .black, design: .rounded))
-                                .tracking(2)
+                                .font(.system(size: 27, weight: .black, design: .rounded))
+                                .tracking(1.4)
                                 .foregroundStyle(.white)
-                            Text("V2.750 • VERSION 1.6.7 • iOS 18+")
+                            Text("VERSION 1.6.7 • iOS 18+")
                                 .font(.caption.weight(.semibold))
                                 .tracking(1.2)
                                 .foregroundStyle(.white.opacity(0.7))
@@ -64,7 +64,7 @@ struct ContentView: View {
                         }
 
                         Button {
-                            UIPasteboard.general.string = "Delta X QT — iOS 18+"
+                            UIPasteboard.general.string = "DELTA X QT (V2.750) — Version 1.6.7"
                             copied = true
                         } label: {
                             Label(copied ? "Copied" : "Copy project name",
