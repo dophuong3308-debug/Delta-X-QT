@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -52,9 +52,25 @@ jobs:
           cd build/ipa
           zip -r ../../Delta_X_QT_UNSIGNED.ipa Payload
 
-      - name: Upload unsigned IPA
+      - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: Delta-X-QT-unsigned-IPA
           path: Delta_X_QT_UNSIGNED.ipa
           if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish unsigned IPA to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-${{ github.run_number }}
+          name: Delta X QT iOS Build ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: Delta_X_QT_UNSIGNED.ipa
+          fail_on_unmatched_files: true
+          body: |
+            Automated iOS build from commit ${{ github.sha }}.
+
+            **Package status: UNSIGNED IPA.**
+            This file is for testing and must be signed with a valid provisioning profile before installation. It is not an App Store-ready release.
